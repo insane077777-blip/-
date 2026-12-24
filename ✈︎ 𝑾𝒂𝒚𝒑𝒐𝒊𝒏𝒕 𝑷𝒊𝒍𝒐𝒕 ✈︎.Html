@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>✈︎ Waypoint Pilot ✈︎ — DGCA CPL Study Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Core Background Palettes (changed globally independent of category accent) */
+    :root,
+    body[data-bg="obsidian"] {
+      --core-bg: #121216;
+      --core-surface: #1b1c22;
+      --core-surface-2: #24262e;
+      --core-border: rgba(255, 255, 255, 0.10);
+      --core-text: #f3f4f6;
+      --core-muted: #9ca3af;
+      --core-input-bg: #0f1014;
+    }
+    body[data-bg="forest"] {
+      --core-bg: #0b1914;
+      --core-surface: #12261f;
+      --core-surface-2: #19342b;
+      --core-border: rgba(167, 243, 208, 0.12);
+      --core-text: #ecfdf5;
+      --core-muted: #94b8a8;
+      --core-input-bg: #07120e;
+    }
+    body[data-bg="espresso"] {
+      --core-bg: #1a120d;
+      --core-surface: #261b14;
+      --core-surface-2: #33251c;
+      --core-border: rgba(253, 230, 138, 0.12);
+      --core-text: #fef3c7;
+      --core-muted: #c2a992;
+      --core-input-bg: #120c08;
+    }
+    body[data-bg="slate"] {
+      --core-bg: #0f172a;
+      --core-surface: #1e293b;
+      --core-surface-2: #273549;
+      --core-border: rgba(148, 163, 184, 0.18);
+      --core-text: #f1f5f9;
+      --core-muted: #94a3b8;
+      --core-input-bg: #0b1120;
+    }
+    body[data-bg="daylight"] {
+      --core-bg: #f1f5f9;
+      --core-surface: #ffffff;
+      --core-surface-2: #e2e8f0;
+      --core-border: rgba(15, 23, 42, 0.14);
+      --core-text: #0f172a;
+      --core-muted: #475569;
+      --core-input-bg: #f8fafc;
+    }
+
+    /* Category Accent Themes */
+    body[data-theme="general-nav"] {
+      --theme-accent: #d4af37;
+      --theme-accent-soft: rgba(212, 175, 55, 0.16);
+      --theme-accent-border: rgba(212, 175, 55, 0.48);
+      --theme-glow: rgba(212, 175, 55, 0.22);
+      --theme-badge-text: #f7e4a3;
+    }
+    body[data-theme="radio-nav"] {
+      --theme-accent: #2dd4bf;
+      --theme-accent-soft: rgba(45, 212, 191, 0.16);
+      --theme-accent-border: rgba(45, 212, 191, 0.48);
+      --theme-glow: rgba(45, 212, 191, 0.22);
+      --theme-badge-text: #99f6e4;
+    }
+    body[data-theme="instrumentation"] {
+      --theme-accent: #f59e0b;
+      --theme-accent-soft: rgba(245, 158, 11, 0.16);
+      --theme-accent-border: rgba(245, 158, 11, 0.48);
+      --theme-glow: rgba(245, 158, 11, 0.22);
+      --theme-badge-text: #fde68a;
+    }
+    body[data-bg="daylight"] {
+      --theme-badge-text: #0f172a;
+    }
+
+    body {
+      background-color: var(--core-bg);
+      color: var(--core-text);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .core-surface {
+      background-color: var(--core-surface);
+      border-color: var(--theme-accent-border);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+    .core-surface-2 {
+      background-color: var(--core-surface-2);
+      border-color: var(--core-border);
+      transition: background-color 0.3s ease;
+    }
+    .core-input {
+      background-color: var(--core-input-bg);
+      border-color: var(--core-border);
+      color: var(--core-text);
+    }
+    .core-muted { color: var(--core-muted); }
+    .theme-accent-text { color: var(--theme-accent); }
+    .theme-accent-bg { background-color: var(--theme-accent); }
+    .theme-accent-soft { background-color: var(--theme-accent-soft); }
+    .theme-accent-border { border-color: var(--theme-accent-border); }
+
+    .chapters-scroll::-webkit-scrollbar { width: 6px; }
+    .chapters-scroll::-webkit-scrollbar-track { background: var(--core-bg); border-radius: 9999px; }
+    .chapters-scroll::-webkit-scrollbar-thumb { background: var(--theme-accent-border); border-radius: 9999px; }
+
+    .active-card-glow { box-shadow: 0 0 18px var(--theme-glow), inset 0 0 0 1px var(--theme-accent-border); }
+    .pan-cursor { cursor: grab; }
+    .pan-cursor:active { cursor: grabbing; }
+
+    .accordion-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    .accordion-panel.open { grid-template-rows: 1fr; }
+    .accordion-panel-inner { overflow: hidden; }
+
+    #pdfCanvasContainer {
+      scrollbar-width: thin;
+      scrollbar-color: var(--theme-accent-border) var(--core-bg);
+    }
+    #pdfCanvasContainer::-webkit-scrollbar { width: 8px; height: 8px; }
+    #pdfCanvasContainer::-webkit-scrollbar-track { background: var(--core-bg); }
+    #pdfCanvasContainer::-webkit-scrollbar-thumb { background: var(--theme-accent-border); border-radius: 9999px; }
+    #pdfCanvas {
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      border-radius: 4px;
+      background: #ffffff;
+      max-width: none;
+    }
+
+    /* Draggable Split View Layout (YouTube Left, PDF Right) */
+    #viewerContentGrid {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+    #viewerContentGrid.split-active {
+      flex-direction: row;
+      align-items: stretch;
+    }
+    @media (max-width: 767px) {
+      #viewerContentGrid.split-active {
+        flex-direction: column;
+      }
+      #splitDivider {
+        display: none !important;
+      }
+      #viewerContentGrid.split-active > #youtubeViewerSection,
+      #viewerContentGrid.split-active > #pdfViewerSection {
+        flex: 1 1 auto !important;
+        width: 100% !important;
+      }
+    }
+    #splitDivider {
+      width: 10px;
+      flex: 0 0 10px;
+      cursor: col-resize;
+      background-color: var(--core-surface-2);
+      border-left: 1px solid var(--core-border);
+      border-right: 1px solid var(--core-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
+      transition: background-color 0.15s ease;
+    }
+    #splitDivider:hover,
+    #splitDivider.dragging {
+      background-color: var(--theme-accent-soft);
+      border-color: var(--theme-accent-border);
+    }
+    #splitDivider::after {
+      content: '';
+      width: 3px;
+      height: 44px;
+      border-radius: 9999px;
+      background-color: var(--theme-accent);
+      opacity: 0.7;
+    }
+    #viewerContentGrid.is-resizing iframe,
+    #viewerContentGrid.is-resizing canvas,
+    #viewerContentGrid.is-resizing #docViewport {
+      pointer-events: none !important;
+      user-select: none !important;
+    }
+
+    /* Fullscreen PDF Section Styling */
+    #pdfViewerSection:fullscreen,
+    #pdfViewerSection:-webkit-full-screen {
+      background-color: var(--core-bg);
+      display: flex;
+      flex-direction: column;
+      width: 100vw !important;
+      height: 100vh !important;
+      flex: none !important;
+    }
+    #pdfViewerSection:fullscreen #docViewport,
+    #pdfViewerSection:-webkit-full-screen #docViewport {
+      flex: 1 1 auto;
+      height: auto !important;
+    }
+
+    #pdfCanvasStage {
+      position: relative;
+      display: inline-block;
+      line-height: 0;
+    }
+    #pdfHighlightCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+      pointer-events: none;
+      touch-action: none;
+    }
+    #pdfHighlightCanvas.drawing-active {
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+    .hl-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .hl-swatch.active {
+      border-color: #ffffff;
+      transform: scale(1.18);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+</head>
+<body data-bg="obsidian" data-theme="general-nav" class="font-sans min-h-screen flex flex-col">
+  <header class="w-full border-b core-surface backdrop-blur-md sticky top-0 z-30 shadow-lg shadow-black/30">
+    <div class="max-w-[1640px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 shrink-0 drop-shadow-md">
+          <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Waypoint Pilot Logo">
+            <defs>
+              <linearGradient id="goldMetallic" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f7e4a3" />
+                <stop offset="50%" stop-color="#d4af37" />
+                <stop offset="100%" stop-color="#9e7b1b" />
+              </linearGradient>
+              <linearGradient id="starLight" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f8fafc" />
+                <stop offset="100%" stop-color="#94a3b8" />
+              </linearGradient>
+            </defs>
+            <circle cx="100" cy="100" r="95" fill="#121216" stroke="url(#goldMetallic)" stroke-width="6" />
+            <circle cx="100" cy="100" r="72" fill="#121216" stroke="url(#goldMetallic)" stroke-width="2" />
+            <text x="100" y="45" text-anchor="middle" fill="#f0d27a" font-size="13" font-weight="800">N</text>
+            <text x="157" y="104" text-anchor="middle" fill="#f0d27a" font-size="13" font-weight="800">E</text>
+            <text x="100" y="164" text-anchor="middle" fill="#f0d27a" font-size="13" font-weight="800">S</text>
+            <text x="43" y="104" text-anchor="middle" fill="#f0d27a" font-size="13" font-weight="800">W</text>
+            <polygon points="100,52 109,91 100,100" fill="url(#starLight)" />
+            <polygon points="100,52 91,91 100,100" fill="#475569" />
+            <polygon points="100,148 91,109 100,100" fill="url(#starLight)" />
+            <polygon points="100,148 109,109 100,100" fill="#475569" />
+            <polygon points="148,100 109,109 100,100" fill="url(#starLight)" />
+            <polygon points="148,100 109,91 100,100" fill="#475569" />
+            <polygon points="52,100 91,91 100,100" fill="url(#starLight)" />
+            <polygon points="52,100 91,109 100,100" fill="#475569" />
+            <circle cx="100" cy="100" r="6" fill="url(#goldMetallic)" stroke="#121216" stroke-width="1.5" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-wide theme-accent-text">✈︎ Waypoint Pilot ✈︎</h1>
+          <p id="headerSubtitle" class="text-[11px] sm:text-xs core-muted font-medium">MODULE 1 • General Navigation • DGCA CPL</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex items-center gap-1.5">
+          <label for="bgThemeSelect" class="text-[11px] font-semibold core-muted uppercase tracking-wider hidden sm:inline">Background</label>
+          <select id="bgThemeSelect" class="core-input border rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none">
+            <option value="obsidian">Obsidian</option>
+            <option value="forest">Forest Night</option>
+            <option value="espresso">Warm Espresso</option>
+            <option value="slate">Deep Slate</option>
+            <option value="daylight">Daylight</option>
+          </select>
+        </div>
+        <div id="activeCategoryPill" class="px-3 py-1.5 rounded-full text-xs font-bold border theme-accent-border theme-accent-soft" style="color: var(--theme-badge-text);">Active: General Navigation</div>
+        <button id="appFullscreenBtn" type="button" class="px-3 py-1.5 rounded-xl core-input border text-xs font-bold hover:brightness-110 transition" title="Toggle App Fullscreen">⛶ Fullscreen</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2 items-end"></div>
+
+  <main class="flex-1 w-full max-w-[1640px] mx-auto px-4 sm:px-6 py-4 sm:py-6">
+    <div class="flex flex-col lg:flex-row gap-5 items-stretch">
+      <section class="w-full lg:w-[68%] flex flex-col core-surface border rounded-2xl overflow-hidden shadow-2xl shadow-black/40">
+        <!-- Viewer Mode Switcher (PDF / YouTube / Split View) -->
+        <div class="px-4 py-2.5 core-surface-2 border-b flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="modePdfBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition theme-accent-border theme-accent-soft theme-accent-text">PDF Viewer</button>
+            <button id="modeYoutubeBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition border-transparent core-muted hover:opacity-90"> Lecture </button>
+ <button id="modeSplitBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition border-transparent core-muted hover:opacity-90">Split View</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="splitRatioBadge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-md core-input border theme-accent-text tabular-nums">80% / 20%</span>
+            <span class="text-[11px] core-muted">72 Syllabus Chapters • Local IndexedDB &amp; localStorage</span>
+          </div>
+        </div>
+
+        <!-- Viewer Content Container (YouTube Left, Draggable Divider, PDF Right in Split Mode) -->
+        <div id="viewerContentGrid">
+          <!-- YouTube Video Playback Section (Left in Split View) -->
+          <div id="youtubeViewerSection" class="hidden flex flex-col min-w-0">
+            <div class="px-3 py-2 core-surface-2 border-b flex items-center justify-between gap-2">
+              <span class="text-xs font-bold core-muted truncate">YouTube Lecture Player</span>
+              <button id="ytFullscreenBtn" type="button" class="hidden px-2.5 py-1 rounded-lg core-input border text-xs font-semibold hover:brightness-110" title="Fullscreen Video Player">⛶ Full</button>
+            </div>
+            <div class="relative w-full h-[550px] sm:h-[640px] flex items-center justify-center flex-1" style="background-color: var(--core-input-bg);">
+              <iframe id="youtubeIframe" class="w-full h-[600px] border-0 hidden" title="YouTube Lecture Player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe>
+              <div id="emptyYoutubeState" class="p-8 text-center max-w-md">
+                <h2 class="text-lg font-bold mb-2">No Video Linked Yet</h2>
+                <p class="text-sm core-muted">Open <strong>Edit Chapter</strong> below (password-protected) to add or update the YouTube lecture link for this chapter.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Draggable Vertical Divider (Visible only in Split View on md+ screens) -->
+          <div id="splitDivider" class="hidden" role="separator" aria-orientation="vertical" aria-label="Resize YouTube and PDF panels" title="Drag to resize panels"></div>
+
+          <!-- PDF Viewport Section (Right in Split View) -->
+          <div id="pdfViewerSection" class="flex flex-col min-w-0">
+            <!-- Integrated PDF Reader Navigation Bar -->
+            <div id="pdfNavToolbar" class="hidden px-3 py-2 core-surface-2 border-b flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button id="pdfPrevPageBtn" type="button" class="px-2.5 py-1 rounded-lg core-input border text-xs font-bold hover:brightness-110 disabled:opacity-40" title="Previous Page (←)">‹ Prev</button>
+                <div class="flex items-center gap-1 text-xs core-muted">
+                  <input id="pdfPageInput" type="number" min="1" value="1" class="w-12 text-center px-1.5 py-1 rounded-lg core-input border text-xs font-bold tabular-nums focus:outline-none" aria-label="Current PDF page" />
+                  <span>/</span>
+                  <span id="pdfPageCount" class="font-semibold tabular-nums">0</span>
+                </div>
+                <button id="pdfNextPageBtn" type="button" class="px-2.5 py-1 rounded-lg core-input border text-xs font-bold hover:brightness-110 disabled:opacity-40" title="Next Page (→)">Next ›</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="pdfRotateBtn" type="button" class="px-2.5 py-1 rounded-lg core-input border text-xs font-semibold hover:brightness-110" title="Rotate 90°">↻ Rotate</button>
+                <button id="pdfEngineToggleBtn" type="button" class="px-2.5 py-1 rounded-lg core-input border text-xs font-semibold hover:brightness-110" title="Switch between Canvas Reader and Native Embed">Reader</button>
+                <button id="pdfDownloadBtn" type="button" class="px-2.5 py-1 rounded-lg core-input border text-xs font-semibold hover:brightness-110" title="Open PDF in New Tab">↗ Open</button>
+                <button id="pdfFullscreenBtn" type="button" class="px-2.5 py-1 rounded-lg core-input border text-xs font-semibold hover:brightness-110" title="Fullscreen PDF Reader">⛶ Full</button>
+              </div>
+            </div>
+
+            <!-- Interactive PDF Highlight Toolbar -->
+            <div id="pdfHighlightToolbar" class="hidden px-3 py-1.5 core-surface-2 border-b flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2">
+                <button id="pdfHighlightToggleBtn" type="button" class="px-2.5 py-1 rounded-lg core-input border font-bold hover:brightness-110 transition" title="Toggle interactive PDF highlighter">Highlight: OFF</button>
+                <div id="pdfHighlightSwatches" class="flex items-center gap-1.5" role="group" aria-label="Highlight colors">
+                  <button type="button" class="hl-swatch active" data-color="rgba(250, 204, 21, 0.36)" style="background:#facc15" title="Yellow highlight"></button>
+                  <button type="button" class="hl-swatch" data-color="rgba(74, 222, 128, 0.36)" style="background:#4ade80" title="Green highlight"></button>
+                  <button type="button" class="hl-swatch" data-color="rgba(56, 189, 248, 0.36)" style="background:#38bdf8" title="Blue highlight"></button>
+                  <button type="button" class="hl-swatch" data-color="rgba(244, 114, 182, 0.36)" style="background:#f472b6" title="Pink highlight"></button>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span id="pdfHighlightCount" class="text-[11px] core-muted mr-1">0 marks</span>
+                <button id="pdfHighlightUndoBtn" type="button" class="px-2 py-1 rounded-lg core-input border font-semibold hover:brightness-110 disabled:opacity-40" title="Undo last highlight on this page">Undo</button>
+                <button id="pdfHighlightClearBtn" type="button" class="px-2 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 font-semibold disabled:opacity-40" title="Clear highlights on this page">Clear Page</button>
+              </div>
+            </div>
+
+            <div id="docViewport" tabindex="0" class="relative w-full h-[460px] sm:h-[540px] overflow-hidden select-none focus:outline-none" style="background-color: var(--core-input-bg);">
+              <div id="docTransformWrapper" class="w-full h-full transition-transform duration-100 ease-out origin-center">
+                <div id="pdfCanvasContainer" class="hidden w-full h-full overflow-auto flex items-start justify-center p-3">
+                  <div id="pdfCanvasStage">
+                    <canvas id="pdfCanvas"></canvas>
+                    <canvas id="pdfHighlightCanvas"></canvas>
+                  </div>
+                </div>
+                <iframe id="pdfIframe" class="w-full h-full border-0 hidden" title="PDF Study Document Viewer"></iframe>
+                <div id="pdfLoadingState" class="hidden w-full h-full flex flex-col items-center justify-center p-6 text-center">
+                  <div class="text-sm font-bold theme-accent-text mb-1">Rendering PDF…</div>
+                  <div class="text-xs core-muted">Preparing integrated reader</div>
+                </div>
+                <div id="emptyViewerState" class="w-full h-full flex flex-col items-center justify-center p-8 text-center">
+                  <h2 class="text-lg font-bold mb-2">No PDF Attached to This Chapter</h2>
+                  <p class="text-sm core-muted max-w-md">Open <strong>Edit Chapter</strong> below (password-protected) to attach, replace, or link a PDF document for this chapter. Everything persists locally in your browser.</p>
+                </div>
+              </div>
+              <div id="panOverlay" class="hidden absolute inset-0 z-10 pan-cursor bg-transparent"></div>
+            </div>
+
+            <!-- Zoom & Pan Controls -->
+            <div class="px-4 py-3 core-surface-2 border-t border-b flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <button id="zoomOutBtn" type="button" class="p-2 rounded-xl core-input border text-xs font-bold hover:brightness-110">−</button>
+                <div id="zoomPercentBadge" class="min-w-[56px] text-center px-2.5 py-1.5 rounded-xl core-input border theme-accent-border theme-accent-text font-bold text-xs tabular-nums">100%</div>
+                <button id="zoomInBtn" type="button" class="p-2 rounded-xl core-input border text-xs font-bold hover:brightness-110">+</button>
+                <button id="zoomResetBtn" type="button" class="px-3 py-1.5 rounded-xl core-input border text-xs font-semibold hover:brightness-110">Reset</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="panModeToggleBtn" type="button" class="px-3 py-1.5 rounded-xl core-input border text-xs font-semibold hover:brightness-110">Pan: OFF</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Chapter Footer & Notes -->
+        <div class="p-4 sm:p-5 flex flex-col gap-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold uppercase tracking-wider theme-accent-text mb-1" id="activeChapterCategory">General Navigation</div>
+              <h3 class="text-base sm:text-lg font-bold truncate" id="activeChapterTitle">Chapter - 1 : The Earth (Part - 1)</h3>
+              <p class="text-xs core-muted mt-0.5 truncate" id="activeDocMeta">No PDF attached to this chapter yet. Use Edit Chapter to manage resources.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="openEditModalBtn" type="button" class="px-3.5 py-2 rounded-xl core-input border theme-accent-border text-xs font-bold theme-accent-text hover:brightness-110 transition">Edit Chapter</button>
+              <button id="toggleCompleteBtn" type="button" class="px-4 py-2 rounded-xl border theme-accent-border theme-accent-soft text-xs font-bold transition" style="color: var(--theme-badge-text);">Mark Complete</button>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="chapterNotesInput" class="block text-[11px] font-semibold uppercase tracking-wider core-muted">Chapter Notes (Saved Locally)</label>
+              <button id="clearNotesBtn" type="button" class="text-[11px] text-red-400 hover:underline font-semibold">Clear Notes</button>
+            </div>
+            <textarea id="chapterNotesInput" rows="4" placeholder="Add notes, formulas, timestamps, or revision points for this chapter..." class="w-full px-3 py-2 rounded-xl core-input border text-xs focus:outline-none"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <aside class="w-full lg:w-[32%] flex flex-col core-surface border rounded-2xl overflow-hidden shadow-2xl shadow-black/40">
+        <div class="p-4 border-b" style="border-color: var(--core-border);">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider theme-accent-text">DGCA CPL Syllabus</h2>
+          <p class="text-xs core-muted mt-1">3 modules • 72 syllabus chapters • Local progress saved.</p>
+          <div class="mt-3">
+            <div class="flex justify-between text-[11px] core-muted mb-1">
+              <span>Overall Progress</span>
+              <span id="overallProgressText">0 / 72 completed</span>
+            </div>
+            <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--core-input-bg);">
+              <div id="overallProgressBar" class="h-full theme-accent-bg transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+        <nav id="categoryAccordion" class="p-3 flex flex-col gap-2.5 overflow-y-auto chapters-scroll flex-1 max-h-[760px]"></nav>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Exclusive Password-Protected Edit Chapter Modal -->
+  <div id="editChapterModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="w-full max-w-lg rounded-2xl border core-surface shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 core-surface-2 border-b flex items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <h3 id="editModalTitle" class="text-base font-bold">Edit Chapter</h3>
+          <p id="editModalChapterLabel" class="text-xs core-muted mt-0.5 truncate"></p>
+        </div>
+        <button id="closeEditModalBtn" type="button" class="px-2.5 py-1 rounded-lg core-input border text-xs font-bold hover:brightness-110" aria-label="Close modal">✕</button>
+      </div>
+
+      <form id="editChapterForm" class="p-5 flex flex-col gap-4 overflow-y-auto chapters-scroll">
+        <!-- Password Unlock Gate -->
+        <div class="p-3.5 rounded-xl border core-surface-2" style="border-color: var(--theme-accent-border);">
+          <label for="editPasswordInput" class="block text-xs font-bold mb-1.5">Authorization Password <span class="text-red-400">*</span></label>
+          <div class="flex items-center gap-2">
+            <input id="editPasswordInput" type="password" autocomplete="off" placeholder="Enter password to unlock editing" class="flex-1 px-3 py-2 rounded-xl core-input border text-xs focus:outline-none" />
+            <button id="unlockEditBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-950 theme-accent-bg hover:brightness-110 transition">Unlock</button>
+          </div>
+          <p id="editPasswordStatus" class="text-[11px] core-muted mt-1.5">Fields are locked. Enter the password to unlock chapter editing.</p>
+          <p id="editPasswordError" class="hidden text-[11px] text-red-400 font-semibold mt-1"></p>
+        </div>
+
+        <!-- Locked/Unlocked Chapter Fields -->
+        <fieldset id="editFieldsContainer" disabled class="flex flex-col gap-4 opacity-50 transition-opacity">
+          <div>
+            <label for="editTitleInput" class="block text-xs font-semibold mb-1.5">Chapter Name / Title</label>
+            <input id="editTitleInput" type="text" required placeholder="Enter chapter title" class="w-full px-3 py-2 rounded-xl core-input border text-xs focus:outline-none" />
+          </div>
+
+          <div>
+            <label for="editYoutubeInput" class="block text-xs font-semibold mb-1.5">YouTube Video Link / ID</label>
+            <input id="editYoutubeInput" type="text" placeholder="https://youtu.be/... or 11-character video ID" class="w-full px-3 py-2 rounded-xl core-input border text-xs focus:outline-none" />
+            <p class="text-[11px] core-muted mt-1">Leave blank to remove the linked YouTube video.</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl border core-input flex flex-col gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold">PDF Document Management</span>
+              <span id="modalPdfStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full core-surface-2 core-muted">None</span>
+            </div>
+            <p id="modalCurrentPdfName" class="text-[11px] core-muted truncate">No PDF attached to this chapter.</p>
+            <div>
+              <label for="editPdfFileInput" class="block text-[11px] font-semibold core-muted mb-1">Attach or Replace Local PDF (Saved in IndexedDB)</label>
+              <input id="editPdfFileInput" type="file" accept="application/pdf,.pdf" class="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 hover:file:brightness-110 cursor-pointer" />
+            </div>
+            <div>
+              <label for="editPdfUrlInput" class="block text-[11px] font-semibold core-muted mb-1">Or Link External PDF URL (HTTPS, optional)</label>
+              <input id="editPdfUrlInput" type="url" placeholder="https://example.com/notes.pdf" class="w-full px-3 py-1.5 rounded-lg core-surface border text-xs focus:outline-none" />
+            </div>
+            <label id="modalRemovePdfLabel" class="hidden inline-flex items-center gap-2 text-xs text-red-400 font-semibold cursor-pointer pt-1">
+              <input id="editRemovePdfCheckbox" type="checkbox" class="accent-red-500 w-3.5 h-3.5" />
+              <span>Remove current PDF from this chapter</span>
+            </label>
+          </div>
+
+          <div>
+            <label for="editNotesInput" class="block text-xs font-semibold mb-1.5">Chapter Notes</label>
+            <textarea id="editNotesInput" rows="3" placeholder="Update notes, formulas, or timestamps..." class="w-full px-3 py-2 rounded-xl core-input border text-xs focus:outline-none"></textarea>
+          </div>
+        </fieldset>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t" style="border-color: var(--core-border);">
+          <button id="cancelEditModalBtn" type="button" class="px-4 py-2 rounded-xl core-input border text-xs font-semibold hover:brightness-110">Cancel</button>
+          <button id="saveEditModalBtn" type="submit" disabled class="px-4 py-2 rounded-xl text-xs font-bold text-slate-950 theme-accent-bg hover:brightness-110 transition disabled:opacity-40 disabled:cursor-not-allowed">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      {
+        id: 'general-nav',
+        name: 'General Navigation',
+        moduleLabel: 'MODULE 1',
+        badge: 'GEN NAV',
+        themeColor: '#d4af37',
+        chapters: [
+          'Chapter - 1 : The Earth (Part - 1)',
+          'Chapter - 1 : The Earth (Part - 2)',
+          'Chapter - 2 : Departure (Part - 1)',
+          'Chapter - 2 : Departure (Part - 2)',
+          'Chapter - 2 : Departure (Part - 3)',
+          'Chapter - 3 : Directions',
+          'Chapter - 4 : Wind Triangle (Part - 1)',
+          'Chapter - 4 : Wind Triangle (Part - 2)',
+          'Chapter - 4 : Wind Triangle (Part - 3)',
+          'Chapter - 5 : 1:60 Rule',
+          'Chapter - 6 : Conversion of Unit',
+          'Chapter - 7 : Relative Motion',
+          'Chapter - 8 : Convergency and conversion angle (Part - 1)',
+          'Chapter - 9 : Scale Factor (Part - 1)',
+          'Chapter - 9 : Scale Factor (Part - 2)',
+          'Chapter - 10 : Payload (Part - 1)',
+          'Chapter - 10 : Payload (Part - 2)',
+          'Chapter - 11 : Solar system',
+          'Chapter - 12 : Time (Part - 1)',
+          'Chapter - 12 : Time (Part - 2)',
+          'Chapter - 13 : CP & PNR (Part - 1)',
+          'Chapter - 13 : CP & PNR (Part - 2)',
+          'Chapter - 13 : CP & PNR (Part - 3)',
+          'Chapter - 13 : CP & PNR (Part - 4)',
+          'Chapter - 13 : CP & PNR (Part - 5)',
+          'Chapter - 13 : CP & PNR (Part - 6)',
+          'Chapter - 14 : Maps & charts',
+          'Chapter - 15 : Mass & balance (Part - 2)'
+        ]
+      },
+      {
+        id: 'radio-nav',
+        name: 'Radio Navigation',
+        moduleLabel: 'MODULE 2',
+        badge: 'RAD NAV',
+        themeColor: '#2dd4bf',
+        chapters: [
+          'Chapter - 1 : Introduction & basics (Part - 1)',
+          'Chapter - 1 : Introduction & basics (Part - 2)',
+          'Chapter - 1 : Introduction & basics (Part - 3)',
+          'Chapter - 2 : Propagation of Radio Waves (Part - 1)',
+          'Chapter - 2 : Propagation of Radio Waves (Part - 2)',
+          'Chapter - 3 : VDF',
+          'Chapter - 4 : NDB & ADF (Part - 1)',
+          'Chapter - 4 : NDB & ADF (Part - 2)',
+          'Chapter - 4 : NDB & ADF (Part - 3)',
+          'Chapter - 4 : NDB & ADF (Part - 4)',
+          'Chapter - 4 : NDB & ADF (Part - 5)',
+          'Chapter - 4 : NDB & ADF (Part - 6)',
+          'Chapter - 5 : VOR (Part - 1)',
+          'Chapter - 5 : VOR (Part - 2)',
+          'Chapter - 5 : VOR (Part - 3)',
+          'Chapter - 6 : Radial Interception',
+          'Chapter - 7 : ILS (Part - 1)',
+          'Chapter - 7 : ILS (Part - 2)',
+          'Chapter - 7 : ILS (Part - 3)',
+          'Chapter - 8 : Basics of radar',
+          'Chapter - 9 : Ground radar',
+          'Chapter - 10 : Radio altimeter',
+          'Chapter - 11 : AWR',
+          'Chapter - 12 : SSR',
+          'Chapter - 13 : DME',
+          'Chapter - 14 : TCAS',
+          'Chapter - 15 : GPWS/EGPWS',
+          'Chapter - 16 : MLS',
+          'Chapter - 17 : Holds',
+          'Chapter - 18 : Dopler radar',
+          'Chapter - 19 : GNSS & GPS',
+          'Chapter - 20 : VASI & PAPI'
+        ]
+      },
+      {
+        id: 'instrumentation',
+        name: 'Instrumentation',
+        moduleLabel: 'MODULE 3',
+        badge: 'INSTR',
+        themeColor: '#f59e0b',
+        chapters: [
+          'Chapter - 1 : Altimeter (Part - 1)',
+          'Chapter - 1 : Altimeter (Part - 2)',
+          'Chapter - 1 : Altimeter (Part - 3)',
+          'Chapter - 2 : ASI',
+          'Chapter - 3 : Mach meter',
+          'Chapter - 4 : VSI',
+          'Chapter - 5 : Basics of Gyro',
+          'Chapter - 6 : AH/AI',
+          'Chapter - 7 : DGI',
+          'Chapter - 8 : TSI/TC',
+          'Chapter - 9 : Magnetism',
+          'Chapter - 10 : DRC'
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = 'waypoint_pilot_syllabus_v4';
+    const LEGACY_STORAGE_KEY = 'waypoint_pilot_syllabus_v3';
+    const PDF_LINKS_KEY = 'waypoint_pilot_pdf_links_v1';
+    const PDF_HIGHLIGHTS_KEY = 'waypoint_pilot_pdf_highlights_v1';
+    const DB_NAME = 'WaypointPilotPDFDB';
+    const DB_STORE = 'pdfs';
+    const EDIT_PASSWORD = 'Aman';
+
+    let db = null;
+    let currentBlobUrl = null;
+    let zoomLevel = 1;
+    let panMode = false;
+    let panX = 0;
+    let panY = 0;
+    let isDraggingPan = false;
+    let panStartX = 0;
+    let panStartY = 0;
+
+    // PDF.js state
+    let pdfDoc = null;
+    let pdfPageNum = 1;
+    let pdfPageCount = 0;
+    let pdfRotation = 0;
+    let pdfEngine = 'canvas'; // 'canvas' | 'iframe'
+    let pdfRenderTask = null;
+
+    // Highlight state
+    let hlMode = false;
+    let hlColor = 'rgba(250, 204, 21, 0.36)';
+    let hlDrawing = false;
+    let hlStartX = 0;
+    let hlStartY = 0;
+    let hlCurrentRect = null;
+
+    // Modal state
+    let isModalUnlocked = false;
+
+    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    function buildChapterId(catId, idx) {
+      return catId + '__' + idx;
+    }
+
+    function allChapterIds() {
+      const ids = [];
+      CATEGORIES.forEach(c => c.chapters.forEach((_, i) => ids.push(buildChapterId(c.id, i))));
+      return ids;
+    }
+
+    function defaultState() {
+      return {
+        bgTheme: 'obsidian',
+        selectedCategory: 'general-nav',
+        activeChapterId: buildChapterId('general-nav', 0),
+        viewerMode: 'pdf',
+        splitRatio: 80, // 80% YouTube Left / 20% PDF Right
+        completed: {},
+        notes: {},
+        videos: {},
+        pdfMeta: {},
+        customTitles: {}
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const ratio = typeof parsed.splitRatio === 'number' && parsed.splitRatio >= 15 && parsed.splitRatio <= 85
+          ? parsed.splitRatio
+          : 80;
+        return {
+          bgTheme: parsed.bgTheme || 'obsidian',
+          selectedCategory: parsed.selectedCategory || 'general-nav',
+          activeChapterId: parsed.activeChapterId || buildChapterId('general-nav', 0),
+          viewerMode: parsed.viewerMode || 'pdf',
+          splitRatio: ratio,
+          completed: parsed.completed || {},
+          notes: parsed.notes || {},
+          videos: parsed.videos || {},
+          pdfMeta: parsed.pdfMeta || {},
+          customTitles: parsed.customTitles || {}
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let appState = loadState();
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch {}
+    }
+
+    function loadPdfLinks() {
+      try {
+        return JSON.parse(localStorage.getItem(PDF_LINKS_KEY) || '{}') || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function savePdfLinks(map) {
+      try {
+        localStorage.setItem(PDF_LINKS_KEY, JSON.stringify(map));
+      } catch {}
+    }
+
+    function extractYouTubeId(input) {
+      if (!input) return null;
+      const trimmed = input.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+      try {
+        const u = new URL(trimmed);
+        if (u.hostname.includes('youtu.be')) {
+          const id = u.pathname.replace('/', '').split('/')[0];
+          return id && id.length === 11 ? id : null;
+        }
+        if (u.searchParams.has('v')) {
+          const id = u.searchParams.get('v');
+          return id && id.length === 11 ? id : null;
+        }
+        const parts = u.pathname.split('/').filter(Boolean);
+        const embedIdx = parts.findIndex(p => p === 'embed' || p === 'shorts' || p === 'live');
+        if (embedIdx !== -1 && parts[embedIdx + 1] && parts[embedIdx + 1].length === 11) {
+          return parts[embedIdx + 1];
+        }
+      } catch {}
+      return null;
+    }
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(DB_STORE)) {
+            database.createObjectStore(DB_STORE);
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function putPDFBlob(id, blob) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put(blob, id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function getPDFBlob(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readonly');
+        const req = tx.objectStore(DB_STORE).get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function deletePDFBlob(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'px-4 py-2.5 rounded-xl core-surface border theme-accent-border text-xs font-semibold shadow-xl pointer-events-auto';
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function formatSize(bytes) {
+      if (!bytes) return '0 KB';
+      if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+      return Math.round(bytes / 1024) + ' KB';
+    }
+
+    function getChapterTitle(chapterId) {
+      if (appState.customTitles && appState.customTitles[chapterId]) {
+        return appState.customTitles[chapterId];
+      }
+      const [catId, idxStr] = chapterId.split('__');
+      const cat = CATEGORIES.find(c => c.id === catId) || CATEGORIES[0];
+      const idx = parseInt(idxStr, 10) || 0;
+      return cat.chapters[idx] || cat.chapters[0];
+    }
+
+    function getChapterInfo(chapterId) {
+      const [catId, idxStr] = chapterId.split('__');
+      const cat = CATEGORIES.find(c => c.id === catId) || CATEGORIES[0];
+      const idx = parseInt(idxStr, 10) || 0;
+      const title = getChapterTitle(chapterId);
+      return { cat, idx, title };
+    }
+
+    function applyBgTheme(bgTheme) {
+      document.body.setAttribute('data-bg', bgTheme);
+      document.getElementById('bgThemeSelect').value = bgTheme;
+    }
+
+    function applyCategoryTheme(catId) {
+      const cat = CATEGORIES.find(c => c.id === catId) || CATEGORIES[0];
+      document.body.setAttribute('data-theme', cat.id);
+      document.getElementById('headerSubtitle').textContent = cat.moduleLabel + ' • ' + cat.name + ' • DGCA CPL';
+      document.getElementById('activeCategoryPill').textContent = 'Active: ' + cat.name;
+    }
+
+    function applySplitRatio(ratio) {
+      const clamped = Math.min(85, Math.max(15, Math.round(ratio)));
+      appState.splitRatio = clamped;
+      const ytSec = document.getElementById('youtubeViewerSection');
+      const pdfSec = document.getElementById('pdfViewerSection');
+      const badge = document.getElementById('splitRatioBadge');
+      if (appState.viewerMode === 'split') {
+        ytSec.style.flex = `0 0 calc(${clamped}% - 5px)`;
+        pdfSec.style.flex = `0 0 calc(${100 - clamped}% - 5px)`;
+        if (badge) {
+          badge.textContent = `${clamped}% / ${100 - clamped}%`;
+          badge.classList.remove('hidden');
+        }
+      } else {
+        ytSec.style.flex = '1 1 auto';
+        pdfSec.style.flex = '1 1 auto';
+        if (badge) badge.classList.add('hidden');
+      }
+    }
+
+    function setViewerMode(mode) {
+      appState.viewerMode = mode;
+      saveState();
+      const grid = document.getElementById('viewerContentGrid');
+      const pdfSec = document.getElementById('pdfViewerSection');
+      const ytSec = document.getElementById('youtubeViewerSection');
+      const divider = document.getElementById('splitDivider');
+      const pdfBtn = document.getElementById('modePdfBtn');
+      const ytBtn = document.getElementById('modeYoutubeBtn');
+      const splitBtn = document.getElementById('modeSplitBtn');
+
+      const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition theme-accent-border theme-accent-soft theme-accent-text';
+      const idleCls = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition border-transparent core-muted hover:opacity-90';
+
+      pdfBtn.className = idleCls;
+      ytBtn.className = idleCls;
+      splitBtn.className = idleCls;
+      grid.classList.remove('split-active');
+      divider.classList.add('hidden');
+
+      if (mode === 'youtube') {
+        pdfSec.classList.add('hidden');
+        ytSec.classList.remove('hidden');
+        ytBtn.className = activeCls;
+      } else if (mode === 'split') {
+        ytSec.classList.remove('hidden');
+        pdfSec.classList.remove('hidden');
+        divider.classList.remove('hidden');
+        grid.classList.add('split-active');
+        splitBtn.className = activeCls;
+      } else {
+        ytSec.classList.add('hidden');
+        pdfSec.classList.remove('hidden');
+        pdfBtn.className = activeCls;
+      }
+
+      applySplitRatio(appState.splitRatio);
+      if (pdfDoc && pdfEngine === 'canvas' && (mode === 'pdf' || mode === 'split')) {
+        requestAnimationFrame(() => renderPdfPage(pdfPageNum));
+      }
+    }
+
+    function renderYouTubeForActiveChapter() {
+      const chId = appState.activeChapterId;
+      const vidUrl = appState.videos[chId] || '';
+      const vidId = extractYouTubeId(vidUrl);
+      const iframe = document.getElementById('youtubeIframe');
+      const empty = document.getElementById('emptyYoutubeState');
+      const ytFsBtn = document.getElementById('ytFullscreenBtn');
+
+      if (vidId) {
+        const targetSrc = 'https://www.youtube.com/embed/' + vidId + '?rel=0&playsinline=1&fs=1';
+        if (iframe.src !== targetSrc) iframe.src = targetSrc;
+        iframe.classList.remove('hidden');
+        empty.classList.add('hidden');
+        ytFsBtn.classList.remove('hidden');
+      } else {
+        iframe.src = '';
+        iframe.classList.add('hidden');
+        empty.classList.remove('hidden');
+        ytFsBtn.classList.add('hidden');
+      }
+    }
+
+    function renderSidebar() {
+      const nav = document.getElementById('categoryAccordion');
+      nav.innerHTML = '';
+      const pdfLinks = loadPdfLinks();
+
+      const ids = allChapterIds();
+      const total = ids.length;
+      const done = ids.filter(id => !!appState.completed[id]).length;
+      document.getElementById('overallProgressText').textContent = done + ' / ' + total + ' completed';
+      document.getElementById('overallProgressBar').style.width = total > 0 ? Math.round((done / total) * 100) + '%' : '0%';
+
+      CATEGORIES.forEach(cat => {
+        const isSelected = appState.selectedCategory === cat.id;
+        const catDone = cat.chapters.filter((_, i) => !!appState.completed[buildChapterId(cat.id, i)]).length;
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'rounded-xl border transition ' + (isSelected ? 'theme-accent-border active-card-glow core-surface-2' : '');
+        if (!isSelected) {
+          wrapper.style.borderColor = 'var(--core-border)';
+          wrapper.style.backgroundColor = 'var(--core-input-bg)';
+        }
+
+        const headerBtn = document.createElement('button');
+        headerBtn.type = 'button';
+        headerBtn.className = 'w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left';
+        headerBtn.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${cat.themeColor}"></span>
+              <span class="text-sm font-bold ${isSelected ? 'theme-accent-text' : ''} truncate">${cat.name}</span>
+            </div>
+            <div class="text-[11px] core-muted mt-0.5 pl-4">${cat.moduleLabel} • ${catDone}/${cat.chapters.length} completed</div>
+          </div>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${isSelected ? 'theme-accent-border theme-accent-soft theme-accent-text' : 'core-muted'}" style="${isSelected ? '' : 'border-color: var(--core-border)'}">${cat.badge}</span>
+        `;
+        headerBtn.addEventListener('click', () => {
+          appState.selectedCategory = cat.id;
+          saveState();
+          applyCategoryTheme(cat.id);
+          renderSidebar();
+        });
+        wrapper.appendChild(headerBtn);
+
+        const panel = document.createElement('div');
+        panel.className = 'accordion-panel' + (isSelected ? ' open' : '');
+        const inner = document.createElement('div');
+        inner.className = 'accordion-panel-inner';
+        const list = document.createElement('div');
+        list.className = 'px-3 pb-3 flex flex-col gap-1 border-t pt-2.5';
+        list.style.borderColor = 'var(--core-border)';
+
+        cat.chapters.forEach((_, idx) => {
+          const chId = buildChapterId(cat.id, idx);
+          const title = getChapterTitle(chId);
+          const isActive = appState.activeChapterId === chId;
+          const isDone = !!appState.completed[chId];
+          const hasPdf = !!appState.pdfMeta[chId] || !!pdfLinks[chId];
+          const hasYt = !!extractYouTubeId(appState.videos[chId] || '');
+
+          const row = document.createElement('div');
+          row.className = 'w-full px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 transition cursor-pointer ' + (isActive ? 'theme-accent-soft border theme-accent-border' : 'border border-transparent hover:opacity-90');
+          if (!isActive) row.style.backgroundColor = 'rgba(0,0,0,0.08)';
+
+          const left = document.createElement('div');
+          left.className = 'min-w-0 flex-1 flex items-center gap-2';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = isDone;
+          cb.className = 'accent-emerald-400 w-3.5 h-3.5 shrink-0 cursor-pointer';
+          cb.addEventListener('click', (e) => {
+            e.stopPropagation();
+            appState.completed[chId] = cb.checked;
+            saveState();
+            if (appState.activeChapterId === chId) updateActiveFooter();
+            renderSidebar();
+          });
+
+          const text = document.createElement('span');
+          text.className = 'text-xs truncate ' + (isActive ? 'theme-accent-text font-semibold' : (isDone ? 'core-muted line-through' : ''));
+          text.textContent = title;
+
+          left.appendChild(cb);
+          left.appendChild(text);
+
+          const badges = document.createElement('div');
+          badges.className = 'flex items-center gap-1 shrink-0';
+          if (hasYt) {
+            const ytTag = document.createElement('span');
+            ytTag.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-500/20 text-red-400';
+            ytTag.textContent = 'YT';
+            badges.appendChild(ytTag);
+          }
+          if (hasPdf) {
+            const pdfTag = document.createElement('span');
+            pdfTag.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400';
+            pdfTag.textContent = 'PDF';
+            badges.appendChild(pdfTag);
+          }
+
+          row.appendChild(left);
+          row.appendChild(badges);
+          row.addEventListener('click', () => openChapter(chId));
+          list.appendChild(row);
+        });
+
+        inner.appendChild(list);
+        panel.appendChild(inner);
+        wrapper.appendChild(panel);
+        nav.appendChild(wrapper);
+      });
+    }
+
+    function updateActiveFooter() {
+      const chId = appState.activeChapterId;
+      const { cat, title } = getChapterInfo(chId);
+      const isDone = !!appState.completed[chId];
+      const meta = appState.pdfMeta[chId];
+      const pdfLinks = loadPdfLinks();
+
+      document.getElementById('activeChapterCategory').textContent = cat.moduleLabel + ' — ' + cat.name;
+      document.getElementById('activeChapterTitle').textContent = title;
+      document.getElementById('toggleCompleteBtn').textContent = isDone ? 'Completed ✓' : 'Mark Complete';
+      document.getElementById('chapterNotesInput').value = appState.notes[chId] || '';
+
+      if (meta) {
+        document.getElementById('activeDocMeta').textContent = 'Attached PDF: ' + meta.name + ' (' + formatSize(meta.size) + ') • Persisted in IndexedDB';
+      } else if (pdfLinks[chId]) {
+        document.getElementById('activeDocMeta').textContent = 'Linked PDF: ' + pdfLinks[chId];
+      } else {
+        document.getElementById('activeDocMeta').textContent = 'No PDF attached to this chapter yet. Use Edit Chapter to manage resources.';
+      }
+    }
+
+    function updateTransform() {
+      document.getElementById('docTransformWrapper').style.transform = `translate(${panX}px, ${panY}px) scale(${zoomLevel})`;
+      document.getElementById('zoomPercentBadge').textContent = Math.round(zoomLevel * 100) + '%';
+    }
+
+    // === Interactive PDF Highlighting ===
+    function loadAllHighlights() {
+      try {
+        return JSON.parse(localStorage.getItem(PDF_HIGHLIGHTS_KEY) || '{}') || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveAllHighlights(map) {
+      try {
+        localStorage.setItem(PDF_HIGHLIGHTS_KEY, JSON.stringify(map));
+      } catch {}
+    }
+
+    function getPageHighlights(chId, pageNum) {
+      const all = loadAllHighlights();
+      return (all[chId] && all[chId][String(pageNum)]) || [];
+    }
+
+    function setPageHighlights(chId, pageNum, list) {
+      const all = loadAllHighlights();
+      if (!all[chId]) all[chId] = {};
+      if (list.length > 0) {
+        all[chId][String(pageNum)] = list;
+      } else {
+        delete all[chId][String(pageNum)];
+        if (Object.keys(all[chId]).length === 0) delete all[chId];
+      }
+      saveAllHighlights(all);
+    }
+
+    function syncHighlightCanvasSize() {
+      const pdfCanvas = document.getElementById('pdfCanvas');
+      const hlCanvas = document.getElementById('pdfHighlightCanvas');
+      if (!pdfCanvas || !hlCanvas) return;
+      hlCanvas.width = pdfCanvas.width;
+      hlCanvas.height = pdfCanvas.height;
+      hlCanvas.style.width = pdfCanvas.style.width;
+      hlCanvas.style.height = pdfCanvas.style.height;
+    }
+
+    function drawHighlights() {
+      const hlCanvas = document.getElementById('pdfHighlightCanvas');
+      if (!hlCanvas) return;
+      const ctx = hlCanvas.getContext('2d');
+      if (!ctx) return;
+      ctx.clearRect(0, 0, hlCanvas.width, hlCanvas.height);
+
+      const chId = appState.activeChapterId;
+      const list = getPageHighlights(chId, pdfPageNum);
+      list.forEach(item => {
+        ctx.fillStyle = item.color || 'rgba(250, 204, 21, 0.36)';
+        ctx.fillRect(
+          item.x * hlCanvas.width,
+          item.y * hlCanvas.height,
+          item.w * hlCanvas.width,
+          item.h * hlCanvas.height
+        );
+        ctx.strokeStyle = (item.color || 'rgba(250, 204, 21, 0.36)').replace(/0\.36\)$/, '0.75)');
+        ctx.lineWidth = 2;
+        ctx.strokeRect(
+          item.x * hlCanvas.width,
+          item.y * hlCanvas.height,
+          item.w * hlCanvas.width,
+          item.h * hlCanvas.height
+        );
+      });
+
+      if (hlDrawing && hlCurrentRect) {
+        ctx.fillStyle = hlColor;
+        ctx.fillRect(
+          hlCurrentRect.x * hlCanvas.width,
+          hlCurrentRect.y * hlCanvas.height,
+          hlCurrentRect.w * hlCanvas.width,
+          hlCurrentRect.h * hlCanvas.height
+        );
+        ctx.strokeStyle = hlColor.replace(/0\.36\)$/, '0.9)');
+        ctx.lineWidth = 2;
+        ctx.strokeRect(
+          hlCurrentRect.x * hlCanvas.width,
+          hlCurrentRect.y * hlCanvas.height,
+          hlCurrentRect.w * hlCanvas.width,
+          hlCurrentRect.h * hlCanvas.height
+        );
+      }
+
+      const countEl = document.getElementById('pdfHighlightCount');
+      const undoBtn = document.getElementById('pdfHighlightUndoBtn');
+      const clearBtn = document.getElementById('pdfHighlightClearBtn');
+      if (countEl) countEl.textContent = list.length + (list.length === 1 ? ' mark' : ' marks');
+      if (undoBtn) undoBtn.disabled = list.length === 0;
+      if (clearBtn) clearBtn.disabled = list.length === 0;
+    }
+
+    function updateHighlightToolbarVisibility() {
+      const tb = document.getElementById('pdfHighlightToolbar');
+      if (!tb) return;
+      const show = !!pdfDoc && pdfEngine === 'canvas';
+      tb.classList.toggle('hidden', !show);
+      if (!show && hlMode) {
+        hlMode = false;
+        const btn = document.getElementById('pdfHighlightToggleBtn');
+        const hlCanvas = document.getElementById('pdfHighlightCanvas');
+        if (btn) {
+          btn.textContent = 'Highlight: OFF';
+          btn.classList.remove('theme-accent-border', 'theme-accent-soft', 'theme-accent-text');
+        }
+        if (hlCanvas) hlCanvas.classList.remove('drawing-active');
+      }
+    }
+
+    // === Integrated PDF.js Reader ===
+    function updatePdfNavUI() {
+      const prevBtn = document.getElementById('pdfPrevPageBtn');
+      const nextBtn = document.getElementById('pdfNextPageBtn');
+      const pageInput = document.getElementById('pdfPageInput');
+      const pageCountEl = document.getElementById('pdfPageCount');
+      const engBtn = document.getElementById('pdfEngineToggleBtn');
+      if (pageInput) pageInput.value = String(pdfPageNum);
+      if (pageCountEl) pageCountEl.textContent = String(pdfPageCount || 0);
+      if (prevBtn) prevBtn.disabled = !pdfDoc || pdfPageNum <= 1;
+      if (nextBtn) nextBtn.disabled = !pdfDoc || pdfPageNum >= pdfPageCount;
+      if (engBtn) engBtn.textContent = pdfEngine === 'canvas' ? 'Reader' : 'Embed';
+    }
+
+    async function renderPdfPage(num) {
+      if (!pdfDoc) return;
+      const canvas = document.getElementById('pdfCanvas');
+      const container = document.getElementById('pdfCanvasContainer');
+      if (!canvas || !container) return;
+
+      if (pdfRenderTask) {
+        try { pdfRenderTask.cancel(); } catch {}
+        pdfRenderTask = null;
+      }
+
+      try {
+        const page = await pdfDoc.getPage(num);
+        const baseViewport = page.getViewport({ scale: 1, rotation: pdfRotation });
+        const availWidth = Math.max(180, (container.clientWidth || 640) - 24);
+        const fitScale = Math.min(2.2, Math.max(0.35, availWidth / baseViewport.width));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const viewport = page.getViewport({ scale: fitScale, rotation: pdfRotation });
+
+        canvas.width = Math.floor(viewport.width * dpr);
+        canvas.height = Math.floor(viewport.height * dpr);
+        canvas.style.width = Math.floor(viewport.width) + 'px';
+        canvas.style.height = Math.floor(viewport.height) + 'px';
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        pdfRenderTask = page.render({ canvasContext: ctx, viewport });
+        await pdfRenderTask.promise;
+        pdfRenderTask = null;
+
+        updatePdfNavUI();
+        syncHighlightCanvasSize();
+        updateHighlightToolbarVisibility();
+        drawHighlights();
+      } catch (err) {
+        if (err && err.name === 'RenderingCancelledException') return;
+      }
+    }
+
+    async function loadPdfIntoReader(sourceUrlOrBlob) {
+      const navBar = document.getElementById('pdfNavToolbar');
+      const canvasWrap = document.getElementById('pdfCanvasContainer');
+      const iframe = document.getElementById('pdfIframe');
+      const loading = document.getElementById('pdfLoadingState');
+      const empty = document.getElementById('emptyViewerState');
+
+      empty.classList.add('hidden');
+      navBar.classList.remove('hidden');
+
+      if (pdfEngine === 'iframe' || !window.pdfjsLib) {
+        canvasWrap.classList.add('hidden');
+        loading.classList.add('hidden');
+        iframe.src = typeof sourceUrlOrBlob === 'string' ? sourceUrlOrBlob : currentBlobUrl;
+        iframe.classList.remove('hidden');
+        updatePdfNavUI();
+        updateHighlightToolbarVisibility();
+        return;
+      }
+
+      iframe.classList.add('hidden');
+      canvasWrap.classList.add('hidden');
+      loading.classList.remove('hidden');
+
+      try {
+        const loadingTask = typeof sourceUrlOrBlob === 'string'
+          ? window.pdfjsLib.getDocument(sourceUrlOrBlob)
+          : window.pdfjsLib.getDocument({ data: await sourceUrlOrBlob.arrayBuffer() });
+        pdfDoc = await loadingTask.promise;
+        pdfPageCount = pdfDoc.numPages;
+        pdfPageNum = Math.min(Math.max(1, pdfPageNum), pdfPageCount);
+        loading.classList.add('hidden');
+        canvasWrap.classList.remove('hidden');
+        await renderPdfPage(pdfPageNum);
+      } catch {
+        loading.classList.add('hidden');
+        canvasWrap.classList.add('hidden');
+        pdfDoc = null;
+        pdfPageCount = 0;
+        iframe.src = typeof sourceUrlOrBlob === 'string' ? sourceUrlOrBlob : currentBlobUrl;
+        iframe.classList.remove('hidden');
+        updatePdfNavUI();
+        updateHighlightToolbarVisibility();
+      }
+    }
+
+    async function openChapter(chId) {
+      appState.activeChapterId = chId;
+      const { cat } = getChapterInfo(chId);
+      appState.selectedCategory = cat.id;
+      saveState();
+
+      applyCategoryTheme(cat.id);
+      updateActiveFooter();
+      renderYouTubeForActiveChapter();
+      renderSidebar();
+
+      pdfDoc = null;
+      pdfPageNum = 1;
+      pdfPageCount = 0;
+      pdfRotation = 0;
+
+      if (currentBlobUrl) {
+        URL.revokeObjectURL(currentBlobUrl);
+        currentBlobUrl = null;
+      }
+
+      const navBar = document.getElementById('pdfNavToolbar');
+      const canvasWrap = document.getElementById('pdfCanvasContainer');
+      const iframe = document.getElementById('pdfIframe');
+      const loading = document.getElementById('pdfLoadingState');
+      const empty = document.getElementById('emptyViewerState');
+
+      const meta = appState.pdfMeta[chId];
+      const pdfLinks = loadPdfLinks();
+
+      if (meta && db) {
+        const blob = await getPDFBlob(chId);
+        if (blob) {
+          currentBlobUrl = URL.createObjectURL(blob);
+          await loadPdfIntoReader(blob);
+          return;
+        }
+      }
+
+      if (pdfLinks[chId]) {
+        await loadPdfIntoReader(pdfLinks[chId]);
+        return;
+      }
+
+      navBar.classList.add('hidden');
+      canvasWrap.classList.add('hidden');
+      loading.classList.add('hidden');
+      iframe.src = '';
+      iframe.classList.add('hidden');
+      empty.classList.remove('hidden');
+      updateHighlightToolbarVisibility();
+    }
+
+    // === Fullscreen Helpers ===
+    function toggleFullscreenFor(element, fallbackMsg) {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl) {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        return;
+      }
+      if (element.requestFullscreen) {
+        element.requestFullscreen().catch(() => showToast(fallbackMsg || 'Fullscreen unavailable in this browser context'));
+      } else if (element.webkitRequestFullscreen) {
+        element.webkitRequestFullscreen();
+      } else {
+        showToast(fallbackMsg || 'Fullscreen API not supported in this browser');
+      }
+    }
+
+    function handleFullscreenChange() {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      const appBtn = document.getElementById('appFullscreenBtn');
+      const pdfBtn = document.getElementById('pdfFullscreenBtn');
+      const pdfSec = document.getElementById('pdfViewerSection');
+
+      if (appBtn) {
+        appBtn.textContent = fsEl === document.documentElement ? '✕ Exit Full' : '⛶ Fullscreen';
+      }
+      if (pdfBtn) {
+        pdfBtn.textContent = fsEl === pdfSec ? '✕ Exit' : '⛶ Full';
+      }
+
+      applySplitRatio(appState.splitRatio);
+      updateTransform();
+      if (pdfDoc && pdfEngine === 'canvas') {
+        setTimeout(() => renderPdfPage(pdfPageNum), 120);
+      }
+    }
+
+    // === Draggable Split Divider (Mouse + Touch / Pointer) ===
+    function bindSplitDivider() {
+      const divider = document.getElementById('splitDivider');
+      const grid = document.getElementById('viewerContentGrid');
+      let dragging = false;
+
+      const updateFromClientX = (clientX) => {
+        const rect = grid.getBoundingClientRect();
+        if (!rect.width) return;
+        const pct = ((clientX - rect.left) / rect.width) * 100;
+        applySplitRatio(pct);
+      };
+
+      const startDrag = (e) => {
+        if (appState.viewerMode !== 'split') return;
+        dragging = true;
+        divider.classList.add('dragging');
+        grid.classList.add('is-resizing');
+        if (divider.setPointerCapture && e.pointerId !== undefined) {
+          divider.setPointerCapture(e.pointerId);
+        }
+        e.preventDefault();
+      };
+
+      const moveDrag = (e) => {
+        if (!dragging) return;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        updateFromClientX(clientX);
+      };
+
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        divider.classList.remove('dragging');
+        grid.classList.remove('is-resizing');
+        saveState();
+        if (pdfDoc && pdfEngine === 'canvas') {
+          renderPdfPage(pdfPageNum);
+        }
+      };
+
+      divider.addEventListener('pointerdown', startDrag);
+      window.addEventListener('pointermove', moveDrag);
+      window.addEventListener('pointerup', endDrag);
+      window.addEventListener('pointercancel', endDrag);
+    }
+
+    // === Exclusive Password-Protected Edit Chapter Modal ===
+    function bindEditModal() {
+      const modal = document.getElementById('editChapterModal');
+      const openBtn = document.getElementById('openEditModalBtn');
+      const closeBtn = document.getElementById('closeEditModalBtn');
+      const cancelBtn = document.getElementById('cancelEditModalBtn');
+      const form = document.getElementById('editChapterForm');
+
+      const pwIn = document.getElementById('editPasswordInput');
+      const unlockBtn = document.getElementById('unlockEditBtn');
+      const pwStatus = document.getElementById('editPasswordStatus');
+      const pwErr = document.getElementById('editPasswordError');
+      const fieldsContainer = document.getElementById('editFieldsContainer');
+      const saveBtn = document.getElementById('saveEditModalBtn');
+
+      const labelEl = document.getElementById('editModalChapterLabel');
+      const titleIn = document.getElementById('editTitleInput');
+      const ytIn = document.getElementById('editYoutubeInput');
+      const pdfFileIn = document.getElementById('editPdfFileInput');
+      const pdfUrlIn = document.getElementById('editPdfUrlInput');
+      const removePdfLabel = document.getElementById('modalRemovePdfLabel');
+      const removePdfCb = document.getElementById('editRemovePdfCheckbox');
+      const pdfStatusBadge = document.getElementById('modalPdfStatusBadge');
+      const currentPdfName = document.getElementById('modalCurrentPdfName');
+      const notesIn = document.getElementById('editNotesInput');
+
+      const lockModalFields = () => {
+        isModalUnlocked = false;
+        fieldsContainer.disabled = true;
+        fieldsContainer.classList.add('opacity-50');
+        saveBtn.disabled = true;
+        pwIn.disabled = false;
+        unlockBtn.disabled = false;
+        unlockBtn.textContent = 'Unlock';
+        pwStatus.textContent = 'Fields are locked. Enter the password to unlock chapter editing.';
+        pwStatus.className = 'text-[11px] core-muted mt-1.5';
+      };
+
+      const unlockModalFields = () => {
+        isModalUnlocked = true;
+        fieldsContainer.disabled = false;
+        fieldsContainer.classList.remove('opacity-50');
+        saveBtn.disabled = false;
+        pwIn.disabled = true;
+        unlockBtn.disabled = true;
+        unlockBtn.textContent = 'Unlocked ✓';
+        pwErr.classList.add('hidden');
+        pwStatus.textContent = 'Unlocked. You may now edit the chapter title, YouTube link, PDF, and notes.';
+        pwStatus.className = 'text-[11px] text-emerald-400 font-semibold mt-1.5';
+        titleIn.focus();
+      };
+
+      const attemptUnlock = () => {
+        if (pwIn.value === EDIT_PASSWORD) {
+          unlockModalFields();
+        } else {
+          pwErr.textContent = 'Incorrect password. All fields remain locked and unmodified.';
+          pwErr.classList.remove('hidden');
+          pwIn.focus();
+          pwIn.select();
+        }
+      };
+
+      const closeModal = () => {
+        modal.classList.add('hidden');
+        pwIn.value = '';
+        pdfFileIn.value = '';
+        removePdfCb.checked = false;
+        pwErr.classList.add('hidden');
+        lockModalFields();
+      };
+
+      openBtn.addEventListener('click', () => {
+        const chId = appState.activeChapterId;
+        const info = getChapterInfo(chId);
+        const meta = appState.pdfMeta[chId];
+        const pdfLinks = loadPdfLinks();
+
+        labelEl.textContent = info.cat.moduleLabel + ' • ' + info.cat.name;
+        titleIn.value = info.title;
+        ytIn.value = appState.videos[chId] || '';
+        pdfUrlIn.value = pdfLinks[chId] || '';
+        pdfFileIn.value = '';
+        removePdfCb.checked = false;
+        notesIn.value = appState.notes[chId] || '';
+
+        if (meta) {
+          pdfStatusBadge.textContent = 'Local PDF';
+          currentPdfName.textContent = 'Current: ' + meta.name + ' (' + formatSize(meta.size) + ')';
+          removePdfLabel.classList.remove('hidden');
+        } else if (pdfLinks[chId]) {
+          pdfStatusBadge.textContent = 'Linked URL';
+          currentPdfName.textContent = 'Current: ' + pdfLinks[chId];
+          removePdfLabel.classList.remove('hidden');
+        } else {
+          pdfStatusBadge.textContent = 'None';
+          currentPdfName.textContent = 'No PDF attached to this chapter.';
+          removePdfLabel.classList.add('hidden');
+        }
+
+        pwIn.value = '';
+        pwErr.classList.add('hidden');
+        lockModalFields();
+        modal.classList.remove('hidden');
+        pwIn.focus();
+      });
+
+      unlockBtn.addEventListener('click', attemptUnlock);
+      pwIn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          attemptUnlock();
+        }
+      });
+
+      closeBtn.addEventListener('click', closeModal);
+      cancelBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!isModalUnlocked || pwIn.value !== EDIT_PASSWORD) {
+          pwErr.textContent = 'Password verification required before saving changes.';
+          pwErr.classList.remove('hidden');
+          return;
+        }
+
+        const chId = appState.activeChapterId;
+        const newTitle = titleIn.value.trim();
+        if (!newTitle) {
+          showToast('Chapter title cannot be empty');
+          return;
+        }
+
+        const rawYt = ytIn.value.trim();
+        if (rawYt && !extractYouTubeId(rawYt)) {
+          pwErr.textContent = 'Please enter a valid YouTube URL or 11-character video ID.';
+          pwErr.classList.remove('hidden');
+          return;
+        }
+
+        // Save custom chapter title
+        appState.customTitles[chId] = newTitle;
+
+        // Save or remove YouTube link
+        if (rawYt) {
+          appState.videos[chId] = rawYt;
+        } else {
+          delete appState.videos[chId];
+        }
+
+        // Handle PDF attach / replace / remove
+        const selectedFile = pdfFileIn.files && pdfFileIn.files[0];
+        const rawPdfUrl = pdfUrlIn.value.trim();
+        const pdfLinks = loadPdfLinks();
+
+        if (removePdfCb.checked && !selectedFile) {
+          if (db) await deletePDFBlob(chId);
+          delete appState.pdfMeta[chId];
+          delete pdfLinks[chId];
+        } else if (selectedFile) {
+          if (db) await putPDFBlob(chId, selectedFile);
+          appState.pdfMeta[chId] = {
+            name: selectedFile.name,
+            size: selectedFile.size,
+            addedAt: new Date().toISOString()
+          };
+          delete pdfLinks[chId];
+        } else if (rawPdfUrl) {
+          pdfLinks[chId] = rawPdfUrl;
+        } else if (!appState.pdfMeta[chId]) {
+          delete pdfLinks[chId];
+        }
+        savePdfLinks(pdfLinks);
+
+        // Save notes
+        appState.notes[chId] = notesIn.value;
+        saveState();
+
+        closeModal();
+        await openChapter(chId);
+        showToast('Chapter updated successfully');
+      });
+    }
+
+    function bindHighlightEvents() {
+      const toggleBtn = document.getElementById('pdfHighlightToggleBtn');
+      const undoBtn = document.getElementById('pdfHighlightUndoBtn');
+      const clearBtn = document.getElementById('pdfHighlightClearBtn');
+      const hlCanvas = document.getElementById('pdfHighlightCanvas');
+      const swatches = document.querySelectorAll('#pdfHighlightSwatches .hl-swatch');
+
+      swatches.forEach(sw => {
+        sw.addEventListener('click', () => {
+          swatches.forEach(s => s.classList.remove('active'));
+          sw.classList.add('active');
+          hlColor = sw.getAttribute('data-color') || 'rgba(250, 204, 21, 0.36)';
+        });
+      });
+
+      toggleBtn.addEventListener('click', () => {
+        hlMode = !hlMode;
+        toggleBtn.textContent = 'Highlight: ' + (hlMode ? 'ON' : 'OFF');
+        toggleBtn.classList.toggle('theme-accent-border', hlMode);
+        toggleBtn.classList.toggle('theme-accent-soft', hlMode);
+        toggleBtn.classList.toggle('theme-accent-text', hlMode);
+        hlCanvas.classList.toggle('drawing-active', hlMode);
+        if (hlMode) showToast('Highlight mode ON — drag over PDF to mark sections');
+      });
+
+      undoBtn.addEventListener('click', () => {
+        const chId = appState.activeChapterId;
+        const list = getPageHighlights(chId, pdfPageNum);
+        if (list.length === 0) return;
+        list.pop();
+        setPageHighlights(chId, pdfPageNum, list);
+        drawHighlights();
+        showToast('Removed last highlight');
+      });
+
+      clearBtn.addEventListener('click', () => {
+        const chId = appState.activeChapterId;
+        setPageHighlights(chId, pdfPageNum, []);
+        drawHighlights();
+        showToast('Cleared highlights on page ' + pdfPageNum);
+      });
+
+      const getNormPos = (e) => {
+        const rect = hlCanvas.getBoundingClientRect();
+        const x = Math.min(1, Math.max(0, (e.clientX - rect.left) / (rect.width || 1)));
+        const y = Math.min(1, Math.max(0, (e.clientY - rect.top) / (rect.height || 1)));
+        return { x, y };
+      };
+
+      hlCanvas.addEventListener('pointerdown', (e) => {
+        if (!hlMode || !pdfDoc) return;
+        e.preventDefault();
+        const pos = getNormPos(e);
+        hlDrawing = true;
+        hlStartX = pos.x;
+        hlStartY = pos.y;
+        hlCurrentRect = { x: pos.x, y: pos.y, w: 0, h: 0 };
+        if (hlCanvas.setPointerCapture) hlCanvas.setPointerCapture(e.pointerId);
+      });
+
+      hlCanvas.addEventListener('pointermove', (e) => {
+        if (!hlDrawing) return;
+        const pos = getNormPos(e);
+        hlCurrentRect = {
+          x: Math.min(hlStartX, pos.x),
+          y: Math.min(hlStartY, pos.y),
+          w: Math.abs(pos.x - hlStartX),
+          h: Math.abs(pos.y - hlStartY)
+        };
+        drawHighlights();
+      });
+
+      const finishDraw = () => {
+        if (!hlDrawing) return;
+        hlDrawing = false;
+        if (hlCurrentRect && hlCurrentRect.w > 0.01 && hlCurrentRect.h > 0.008) {
+          const chId = appState.activeChapterId;
+          const list = getPageHighlights(chId, pdfPageNum);
+          list.push({
+            id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+            x: +hlCurrentRect.x.toFixed(4),
+            y: +hlCurrentRect.y.toFixed(4),
+            w: +hlCurrentRect.w.toFixed(4),
+            h: +hlCurrentRect.h.toFixed(4),
+            color: hlColor,
+            createdAt: new Date().toISOString()
+          });
+          setPageHighlights(chId, pdfPageNum, list);
+        }
+        hlCurrentRect = null;
+        drawHighlights();
+      };
+
+      hlCanvas.addEventListener('pointerup', finishDraw);
+      hlCanvas.addEventListener('pointercancel', finishDraw);
+    }
+
+    async function init() {
+      db = await openDB();
+      applyBgTheme(appState.bgTheme);
+      setViewerMode(appState.viewerMode || 'pdf');
+      await openChapter(appState.activeChapterId);
+
+      // Theme & Mode Switchers
+      document.getElementById('bgThemeSelect').addEventListener('change', (e) => {
+        appState.bgTheme = e.target.value;
+        saveState();
+        applyBgTheme(appState.bgTheme);
+        showToast('Background changed to ' + e.target.options[e.target.selectedIndex].text);
+      });
+
+      document.getElementById('modePdfBtn').addEventListener('click', () => setViewerMode('pdf'));
+      document.getElementById('modeYoutubeBtn').addEventListener('click', () => setViewerMode('youtube'));
+      document.getElementById('modeSplitBtn').addEventListener('click', () => setViewerMode('split'));
+
+      // Fullscreen Controls
+      document.getElementById('appFullscreenBtn').addEventListener('click', () => {
+        toggleFullscreenFor(document.documentElement, 'App fullscreen unavailable');
+      });
+      document.getElementById('pdfFullscreenBtn').addEventListener('click', () => {
+        toggleFullscreenFor(document.getElementById('pdfViewerSection'), 'PDF fullscreen unavailable');
+      });
+      document.getElementById('ytFullscreenBtn').addEventListener('click', () => {
+        const ytIframe = document.getElementById('youtubeIframe');
+        toggleFullscreenFor(ytIframe.parentElement || ytIframe, 'Video fullscreen unavailable');
+      });
+      document.addEventListener('fullscreenchange', handleFullscreenChange);
+      document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+
+      // PDF Reader Navigation Controls
+      document.getElementById('pdfPrevPageBtn').addEventListener('click', () => {
+        if (pdfDoc && pdfPageNum > 1) {
+          pdfPageNum--;
+          renderPdfPage(pdfPageNum);
+        }
+      });
+      document.getElementById('pdfNextPageBtn').addEventListener('click', () => {
+        if (pdfDoc && pdfPageNum < pdfPageCount) {
+          pdfPageNum++;
+          renderPdfPage(pdfPageNum);
+        }
+      });
+      document.getElementById('pdfPageInput').addEventListener('change', (e) => {
+        const target = parseInt(e.target.value, 10);
+        if (pdfDoc && !Number.isNaN(target) && target >= 1 && target <= pdfPageCount) {
+          pdfPageNum = target;
+          renderPdfPage(pdfPageNum);
+        } else {
+          updatePdfNavUI();
+        }
+      });
+      document.getElementById('pdfRotateBtn').addEventListener('click', () => {
+        pdfRotation = (pdfRotation + 90) % 360;
+        if (pdfDoc) renderPdfPage(pdfPageNum);
+      });
+      document.getElementById('pdfEngineToggleBtn').addEventListener('click', async () => {
+        pdfEngine = pdfEngine === 'canvas' ? 'iframe' : 'canvas';
+        const chId = appState.activeChapterId;
+        const pdfLinks = loadPdfLinks();
+        if (currentBlobUrl) {
+          const blob = await getPDFBlob(chId);
+          await loadPdfIntoReader(pdfEngine === 'canvas' && blob ? blob : currentBlobUrl);
+        } else if (pdfLinks[chId]) {
+          await loadPdfIntoReader(pdfLinks[chId]);
+        }
+        updatePdfNavUI();
+        updateHighlightToolbarVisibility();
+      });
+      document.getElementById('pdfDownloadBtn').addEventListener('click', () => {
+        const pdfLinks = loadPdfLinks();
+        const targetUrl = currentBlobUrl || pdfLinks[appState.activeChapterId];
+        if (targetUrl) window.open(targetUrl, '_blank', 'noopener');
+      });
+      document.getElementById('docViewport').addEventListener('keydown', (e) => {
+        if (!pdfDoc) return;
+        if (e.key === 'ArrowLeft' && pdfPageNum > 1) {
+          pdfPageNum--;
+          renderPdfPage(pdfPageNum);
+        }
+        if (e.key === 'ArrowRight' && pdfPageNum < pdfPageCount) {
+          pdfPageNum++;
+          renderPdfPage(pdfPageNum);
+        }
+      });
+
+      // Zoom & Pan Controls
+      document.getElementById('zoomInBtn').addEventListener('click', () => {
+        zoomLevel = Math.min(3, +(zoomLevel + 0.25).toFixed(2));
+        updateTransform();
+      });
+      document.getElementById('zoomOutBtn').addEventListener('click', () => {
+        zoomLevel = Math.max(1, +(zoomLevel - 0.25).toFixed(2));
+        if (zoomLevel === 1) { panX = 0; panY = 0; }
+        updateTransform();
+      });
+      document.getElementById('zoomResetBtn').addEventListener('click', () => {
+        zoomLevel = 1;
+        panX = 0;
+        panY = 0;
+        updateTransform();
+      });
+
+      const panBtn = document.getElementById('panModeToggleBtn');
+      const panOverlay = document.getElementById('panOverlay');
+      panBtn.addEventListener('click', () => {
+        panMode = !panMode;
+        panBtn.textContent = 'Pan: ' + (panMode ? 'ON' : 'OFF');
+        panBtn.classList.toggle('theme-accent-border', panMode);
+        panBtn.classList.toggle('theme-accent-text', panMode);
+        panOverlay.classList.toggle('hidden', !panMode);
+      });
+      panOverlay.addEventListener('pointerdown', (e) => {
+        isDraggingPan = true;
+        panStartX = e.clientX - panX;
+        panStartY = e.clientY - panY;
+        panOverlay.setPointerCapture(e.pointerId);
+      });
+      panOverlay.addEventListener('pointermove', (e) => {
+        if (!isDraggingPan) return;
+        panX = e.clientX - panStartX;
+        panY = e.clientY - panStartY;
+        updateTransform();
+      });
+      panOverlay.addEventListener('pointerup', () => { isDraggingPan = false; });
+      panOverlay.addEventListener('pointercancel', () => { isDraggingPan = false; });
+
+      // Completion & Notes
+      document.getElementById('toggleCompleteBtn').addEventListener('click', () => {
+        const chId = appState.activeChapterId;
+        appState.completed[chId] = !appState.completed[chId];
+        saveState();
+        updateActiveFooter();
+        renderSidebar();
+      });
+      document.getElementById('chapterNotesInput').addEventListener('input', (e) => {
+        appState.notes[appState.activeChapterId] = e.target.value;
+        saveState();
+      });
+      document.getElementById('clearNotesBtn').addEventListener('click', () => {
+        appState.notes[appState.activeChapterId] = '';
+        saveState();
+        document.getElementById('chapterNotesInput').value = '';
+        showToast('Chapter notes cleared');
+      });
+
+      // Re-fit PDF on window resize
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        if (!pdfDoc || pdfEngine !== 'canvas') return;
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => renderPdfPage(pdfPageNum), 150);
+      });
+
+      bindSplitDivider();
+      bindEditModal();
+      bindHighlightEvents();
+    }
+
+    init();
+  </script>
+</body>
+</html>
